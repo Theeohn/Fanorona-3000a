@@ -324,7 +324,7 @@
           if (!isWhite) {
             h.setColor(2).drawCircle(x, y, 11).drawCircle(x, y, 12);
           }
-          h.setColor(isWhite ? 3 : 0).fillCircle(x, y, 9);
+          h.setColor(isWhite ? 3 : 1).fillCircle(x, y, 9);
           h.setColor(isWhite ? 3 : 3).drawCircle(x, y, 8);
           if (isSel || isChain) {
             h.setColor(3).drawCircle(x, y, 6);
@@ -454,7 +454,7 @@
     if (v !== 0) {
       let isWhite = v === 1;
       if (!isWhite) h.setColor(2).drawCircle(x, y, 11).drawCircle(x, y, 12);
-      h.setColor(isWhite ? 3 : 0).fillCircle(x, y, 9);
+      h.setColor(isWhite ? 3 : 1).fillCircle(x, y, 9);
       h.setColor(isWhite ? 1 : 3).drawCircle(x, y, 9);
       if (isSel || isChain) h.setColor(3).drawCircle(x, y, 6);
       if (isPendingCap) {
