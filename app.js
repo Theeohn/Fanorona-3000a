@@ -1,8 +1,8 @@
 // =============================================================================
 //  Name: Fanorona
 //  Author: Theeohn Megistus
-//  License: CC-BY-NC-4.0
-//  Repository: https://github.com/Theeohn/Fanorona
+//  License: MIT
+//  Repository: https://github.com/Theeohn/Fanorona-3000a
 // =============================================================================
 
 (function() {
