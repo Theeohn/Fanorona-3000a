@@ -1,7 +1,7 @@
 {
   "id": "FANORONA",
   "name": "Fanorona",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "files": "HOLO/FANORONA/APP.JS",
   "src": "HOLO/FANORONA/APP.JS",
   "icon": "APPINFO/HOLO.IMG"

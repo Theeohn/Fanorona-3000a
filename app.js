@@ -1,8 +1,8 @@
 // =============================================================================
 //  Name: Fanorona
 //  Author: Theeohn Megistus
-//  License: MIT
-//  Repository: https://github.com/Theeohn/Fanorona-3000a
+//  License: CC-BY-NC-4.0
+//  Repository: https://github.com/Theeohn/Fanorona
 // =============================================================================
 
 (function() {
@@ -345,59 +345,52 @@
   }
 
   // ── AI turn execution ─────────────────────────────────────────────────────
-  let aiMoveQueue;
- 
-  function buildAiQueue() {
-    let m = bestAiMove();
-    if (!m) return [];
-    let queue = [m];
-    if (!m.isCapture) return queue;
-    let vis = {};
-    vis[m.fr * 9 + m.fc] = true;
-    vis[m.tr * 9 + m.tc] = true;
-    let chains = chainMoves(m.tr, m.tc, false, vis, {dr:m.dr,dc:m.dc});
-    while (chains.length > 0) {
-      let best = chains[0];
-      for (let i = 1; i < chains.length; i++) {
-        if (chains[i].caps.length > best.caps.length) best = chains[i];
-      }
-      queue.push(best);
-      vis[best.fr * 9 + best.fc] = true;
-      vis[best.tr * 9 + best.tc] = true;
-      chains = chainMoves(best.tr, best.tc, false, vis, {dr:best.dr,dc:best.dc});
-    }
-    return queue;
-  }
- 
-  function doAiStep() {
-    if (!aiMoveQueue || aiMoveQueue.length === 0) {
-      let w = checkOver();
-      if (w) {
-        winner = w;
-        gameState = 'over';
-      } else {
-        gameState = 'p1';
-        chainPiece = null; chainVisited = {}; chainLastDir = null;
-      }
-      draw();
-      return;
-    }
-    applyMoveToBoard(aiMoveQueue.shift());
+  // One move every 750ms. Each capture in a chain is picked from the board as
+  // it is after the previous capture, so every CPU move is a legal one.
+  let aiLast, aiVis;
+
+  function aiMove(m) {
+    aiVis[m.fr * 9 + m.fc] = true;
+    aiVis[m.tr * 9 + m.tc] = true;
+    applyMoveToBoard(m);
+    aiLast = m;
     Pip.playSound('TAB');
     draw();
     aiTimer = setTimeout(doAiStep, 750);
   }
- 
+
+  function doAiStep() {
+    let m = null;
+    if (aiLast.isCapture) {
+      let chains = chainMoves(aiLast.tr, aiLast.tc, false, aiVis, {dr:aiLast.dr,dc:aiLast.dc});
+      for (let i = 0; i < chains.length; i++) {
+        if (!m || chains[i].caps.length > m.caps.length) m = chains[i];
+      }
+    }
+    if (m) { aiMove(m); return; }
+    aiLast = aiVis = null;
+    let w = checkOver();
+    if (w) {
+      winner = w;
+      gameState = 'over';
+    } else {
+      gameState = 'p1';
+      chainPiece = null; chainVisited = {}; chainLastDir = null;
+    }
+    draw();
+  }
+
   function doAiTurn() {
-    aiMoveQueue = buildAiQueue();
-    if (aiMoveQueue.length === 0) {
+    let m = bestAiMove();
+    if (!m) {
       let w = checkOver();
       winner = w ? w : 'p1';
       gameState = 'over';
       draw();
       return;
     }
-    doAiStep();
+    aiVis = {};
+    aiMove(m);
   }
 
   // ── Cursor movement ───────────────────────────────────────────────────────
